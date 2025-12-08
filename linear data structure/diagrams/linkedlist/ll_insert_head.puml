@@ -1,0 +1,42 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title LinkedList: Insert at Head Operation
+
+start
+
+:Input: new_data;
+note right
+  Insert new node at the
+  beginning of linked list
+end note
+
+:Create new node;
+<<Process>>
+
+:Set new_node.data = new_data;
+<<Process>>
+
+if (Is list empty?) then (yes)
+  :Set new_node.next = None;
+  <<Process>>
+  :Set head = new_node;
+  <<Success>>
+else (no)
+  :Set new_node.next = head;
+  <<Process>>
+  :Set head = new_node;
+  <<Success>>
+endif
+
+:Return success;
+<<Success>>
+
+stop
+
+legend right
+  Time Complexity: O(1)
+  Space Complexity: O(1)
+endlegend
+
+@enduml

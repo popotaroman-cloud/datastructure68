@@ -1,0 +1,47 @@
+@startuml
+'==============================================
+' Standard PlantUML Theme for All Tutorials
+' Used by: LinkedList, Stack, Queue, PriorityQueue
+' Language: English (code), Thai (in notebooks)
+'==============================================
+
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+' Activity Diagram Colors
+skinparam activity {
+  BackgroundColor<< Success >> #90EE90
+  BackgroundColor<< Failure >> #FFB6C1
+  BackgroundColor<< Process >> #ADD8E6
+  BackgroundColor<< Decision >> #FFE4B5
+  BackgroundColor #F0F0F0
+  BorderColor #2F4F4F
+  FontSize 11
+  FontName Arial
+  DiamondBackgroundColor #FFE4B5
+  DiamondBorderColor #DAA520
+  StartColor #90EE90
+  EndColor #FFB6C1
+  BarColor #2F4F4F
+}
+
+' Note styling
+skinparam note {
+  BackgroundColor #FFFACD
+  BorderColor #DAA520
+  FontSize 10
+}
+
+' Arrow styling
+skinparam ArrowColor #2F4F4F
+skinparam ArrowThickness 2
+skinparam ArrowFontSize 11
+
+' Legend styling
+skinparam legend {
+  BackgroundColor #F5F5F5
+  BorderColor #A9A9A9
+}
+
+@enduml

@@ -1,0 +1,100 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title Expression Evaluation: Infix to Postfix Conversion
+
+start
+
+:Input: Infix expression (e.g., "A+B*C");
+note right
+  Convert infix notation to postfix
+  Example: "A+B*C" → "ABC*+"
+end note
+
+:Initialize empty stack;
+<<Process>>
+
+:Initialize empty result string;
+<<Process>>
+
+:Scan expression left to right;
+<<Process>>
+
+while (More characters?) is (yes)
+  :Read next character;
+  <<Process>>
+
+  if (Character type?) then (Operand)
+    :Append to result;
+    <<Success>>
+    note right: A, B, C, etc.
+
+  elseif (Opening parenthesis '(') then (yes)
+    :Push to stack;
+    <<Process>>
+
+  elseif (Closing parenthesis ')') then (yes)
+    while (Stack top != '('?) is (yes)
+      :Pop operator from stack;
+      <<Process>>
+
+      :Append to result;
+      <<Process>>
+    endwhile (no)
+
+    :Pop '(' from stack;
+    <<Process>>
+    note right: Discard '('
+
+  else (Operator)
+    :Check operator precedence;
+    <<Decision>>
+
+    while (Stack not empty AND\ntop has higher/equal precedence?) is (yes)
+      :Pop operator from stack;
+      <<Process>>
+
+      :Append to result;
+      <<Process>>
+    endwhile (no)
+
+    :Push current operator to stack;
+    <<Process>>
+  endif
+endwhile (no)
+
+:Pop all remaining operators;
+<<Process>>
+
+while (Stack not empty?) is (yes)
+  :Pop operator;
+  <<Process>>
+
+  :Append to result;
+  <<Process>>
+endwhile (no)
+
+:Return postfix expression;
+<<Success>>
+
+stop
+
+legend right
+  Time Complexity: O(n)
+  Space Complexity: O(n)
+
+  Precedence (high to low):
+  - ^  (exponentiation)
+  - *, /  (multiplication, division)
+  - +, -  (addition, subtraction)
+
+  Associativity:
+  - Left: +, -, *, /
+  - Right: ^
+
+  Example:
+  Infix:    A + B * C - D
+  Postfix:  A B C * + D -
+endlegend
+
+@enduml

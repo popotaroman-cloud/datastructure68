@@ -1,0 +1,545 @@
+"""
+Add Stack Advanced - Expression Evaluation (Part 3.1)
+- Infix to Postfix conversion
+- Postfix evaluation
+- Calculator implementation
+"""
+
+import json
+
+with open('Stack_Tutorial.ipynb', 'r', encoding='utf-8') as f:
+    nb = json.load(f)
+
+# Part 3 cells - Expression Evaluation
+advanced_cells = []
+
+# ==========================================
+# Part 3: ADVANCED - Expression Evaluation
+# ==========================================
+
+advanced_cells.append({
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+        "---\n",
+        "\n",
+        "# Part 3: Level 3 - Advanced (ขั้นสูง)\n",
+        "\n",
+        "---"
+    ]
+})
+
+advanced_cells.append({
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+        "## 3.1 Expression Evaluation\n",
+        "\n",
+        "### ทำไม Stack สำคัญกับ Expression Evaluation?\n",
+        "\n",
+        "**Compilers และ Calculators ใช้ Stack** เพื่อ:\n",
+        "1. แปลง Infix → Postfix/Prefix\n",
+        "2. Evaluate expressions\n",
+        "3. Handle operator precedence\n",
+        "4. จัดการ parentheses\n",
+        "\n",
+        "### Expression Notations:\n",
+        "\n",
+        "| Notation | Example | Description |\n",
+        "|----------|---------|-------------|\n",
+        "| **Infix** | `A + B * C` | Operator between operands (human-readable) |\n",
+        "| **Postfix** (RPN) | `A B C * +` | Operator after operands (easy to evaluate) |\n",
+        "| **Prefix** | `+ A * B C` | Operator before operands |\n",
+        "\n",
+        "### ทำไมต้องแปลง?\n",
+        "\n",
+        "**Infix:** มนุษย์เข้าใจง่าย แต่คอมพิวเตอร์ประมวลผลยาก\n",
+        "- ต้องจำ precedence (*, / ก่อน +, -)\n",
+        "- ต้องจัดการ parentheses\n",
+        "- ต้อง look ahead/back\n",
+        "\n",
+        "**Postfix:** คอมพิวเตอร์ประมวลผลง่าย\n",
+        "- ไม่ต้องจำ precedence\n",
+        "- ไม่ต้องใช้ parentheses\n",
+        "- Evaluate ซ้ายไปขวาเพียงครั้งเดียว\n",
+        "- ใช้ Stack เป็น O(n)"
+    ]
+})
+
+# 3.1.1 Operator Precedence
+advanced_cells.append({
+    "cell_type": "code",
+    "execution_count": None,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+        "# Operator precedence and associativity\n",
+        "def get_precedence(op):\n",
+        "    \"\"\"\n",
+        "    Get operator precedence (higher = higher priority)\n",
+        "    \"\"\"\n",
+        "    precedence = {\n",
+        "        '+': 1,\n",
+        "        '-': 1,\n",
+        "        '*': 2,\n",
+        "        '/': 2,\n",
+        "        '^': 3\n",
+        "    }\n",
+        "    return precedence.get(op, 0)\n",
+        "\n",
+        "def is_right_associative(op):\n",
+        "    \"\"\"Check if operator is right associative\"\"\"\n",
+        "    return op == '^'\n",
+        "\n",
+        "# Display precedence table\n",
+        "import pandas as pd\n",
+        "\n",
+        "precedence_data = {\n",
+        "    'Operator': ['^', '*, /', '+, -', '('],\n",
+        "    'Precedence': ['3 (Highest)', '2', '1 (Lowest)', 'N/A'],\n",
+        "    'Associativity': ['Right', 'Left', 'Left', 'N/A'],\n",
+        "    'Example': ['2^3^2 = 2^(3^2)', '6/3/2 = (6/3)/2', '5-3-1 = (5-3)-1', 'Force order']\n",
+        "}\n",
+        "\n",
+        "df = pd.DataFrame(precedence_data)\n",
+        "\n",
+        "print(\"=\" * 70)\n",
+        "print(\"Operator Precedence & Associativity\")\n",
+        "print(\"=\" * 70)\n",
+        "print(df.to_string(index=False))\n",
+        "print(\"\\n\" + \"=\" * 70)\n",
+        "\n",
+        "print(\"\\n💡 Key Rules:\")\n",
+        "print(\"1. Higher precedence = evaluate first\")\n",
+        "print(\"2. Same precedence = use associativity\")\n",
+        "print(\"3. Parentheses override all rules\")"
+    ]
+})
+
+# 3.1.2 Infix to Postfix
+advanced_cells.append({
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+        "### 3.1.1 Infix to Postfix Conversion\n",
+        "\n",
+        "**Algorithm (Shunting Yard):**\n",
+        "\n",
+        "1. สแกนนิพจน์จากซ้ายไปขวา\n",
+        "2. **Operand (A, B, C):** เพิ่มเข้า output ทันที\n",
+        "3. **Operator (+, -, *, /):** \n",
+        "   - Pop operators จาก stack ที่มี precedence >= current\n",
+        "   - Push current operator to stack\n",
+        "4. **'(':** Push to stack\n",
+        "5. **')':** Pop จนเจอ '('\n",
+        "6. **สิ้นสุด:** Pop operators ทั้งหมด\n",
+        "\n",
+        "**Time Complexity:** O(n)  \n",
+        "**Space Complexity:** O(n)"
+    ]
+})
+
+advanced_cells.append({
+    "cell_type": "code",
+    "execution_count": None,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+        "from collections import deque\n",
+        "\n",
+        "def infix_to_postfix(expression):\n",
+        "    \"\"\"\n",
+        "    Convert infix expression to postfix using stack\n",
+        "    \n",
+        "    Example: \"A+B*C\" → \"ABC*+\"\n",
+        "    Time: O(n), Space: O(n)\n",
+        "    \"\"\"\n",
+        "    stack = deque()\n",
+        "    output = []\n",
+        "    \n",
+        "    print(f\"Converting: {expression}\")\n",
+        "    print(\"-\" * 70)\n",
+        "    \n",
+        "    for i, char in enumerate(expression):\n",
+        "        # Skip whitespace\n",
+        "        if char == ' ':\n",
+        "            continue\n",
+        "        \n",
+        "        # Operand: add to output\n",
+        "        if char.isalnum():\n",
+        "            output.append(char)\n",
+        "            print(f\"Step {i+1}: '{char}' is operand → Output: {''.join(output)}\")\n",
+        "        \n",
+        "        # Opening parenthesis: push to stack\n",
+        "        elif char == '(':\n",
+        "            stack.append(char)\n",
+        "            print(f\"Step {i+1}: '{char}' → Push to stack: {list(stack)}\")\n",
+        "        \n",
+        "        # Closing parenthesis: pop until '('\n",
+        "        elif char == ')':\n",
+        "            while stack and stack[-1] != '(':\n",
+        "                output.append(stack.pop())\n",
+        "            if stack:\n",
+        "                stack.pop()  # Remove '('\n",
+        "            print(f\"Step {i+1}: '{char}' → Pop until '(' → Output: {''.join(output)}\")\n",
+        "        \n",
+        "        # Operator\n",
+        "        elif char in '+-*/^':\n",
+        "            # Pop higher or equal precedence (consider associativity)\n",
+        "            while (stack and \n",
+        "                   stack[-1] != '(' and\n",
+        "                   (get_precedence(stack[-1]) > get_precedence(char) or\n",
+        "                    (get_precedence(stack[-1]) == get_precedence(char) and \n",
+        "                     not is_right_associative(char)))):\n",
+        "                output.append(stack.pop())\n",
+        "            \n",
+        "            stack.append(char)\n",
+        "            print(f\"Step {i+1}: '{char}' operator → Stack: {list(stack)}, Output: {''.join(output)}\")\n",
+        "    \n",
+        "    # Pop remaining operators\n",
+        "    while stack:\n",
+        "        output.append(stack.pop())\n",
+        "    \n",
+        "    postfix = ''.join(output)\n",
+        "    print(\"-\" * 70)\n",
+        "    print(f\"Final Postfix: {postfix}\")\n",
+        "    return postfix\n",
+        "\n",
+        "# Test cases\n",
+        "print(\"=\" * 70)\n",
+        "print(\"Infix to Postfix Conversion\")\n",
+        "print(\"=\" * 70 + \"\\n\")\n",
+        "\n",
+        "test_expressions = [\n",
+        "    \"A+B*C\",\n",
+        "    \"(A+B)*C\",\n",
+        "    \"A+B-C\",\n",
+        "    \"A^B^C\",\n",
+        "    \"(A+B)*(C-D)\"\n",
+        "]\n",
+        "\n",
+        "for expr in test_expressions:\n",
+        "    result = infix_to_postfix(expr)\n",
+        "    print(\"\\n\" + \"=\"*70 + \"\\n\")"
+    ]
+})
+
+# Visualize conversion
+advanced_cells.append({
+    "cell_type": "code",
+    "execution_count": None,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+        "# Render PlantUML diagram for Infix to Postfix\n",
+        "with open('diagrams/stack/infix_to_postfix.puml', 'r', encoding='utf-8') as f:\n",
+        "    infix_postfix_uml = f.read()\n",
+        "\n",
+        "display(render_plantuml(infix_postfix_uml))"
+    ]
+})
+
+# 3.1.3 Postfix Evaluation
+advanced_cells.append({
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+        "### 3.1.2 Postfix Evaluation\n",
+        "\n",
+        "**ทำไม Postfix ง่ายกว่า?**\n",
+        "- ไม่มี parentheses\n",
+        "- ไม่ต้องจำ precedence\n",
+        "- Scan ซ้ายไปขวาครั้งเดียว\n",
+        "\n",
+        "**Algorithm:**\n",
+        "\n",
+        "1. สแกน postfix จากซ้ายไปขวา\n",
+        "2. **Operand:** Push to stack\n",
+        "3. **Operator:** \n",
+        "   - Pop 2 operands\n",
+        "   - Calculate: operand1 op operand2\n",
+        "   - Push result back\n",
+        "4. **สิ้นสุด:** Stack เหลือ 1 ค่า = ผลลัพธ์\n",
+        "\n",
+        "**Time Complexity:** O(n)  \n",
+        "**Space Complexity:** O(n)"
+    ]
+})
+
+advanced_cells.append({
+    "cell_type": "code",
+    "execution_count": None,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+        "def evaluate_postfix(expression):\n",
+        "    \"\"\"\n",
+        "    Evaluate postfix expression using stack\n",
+        "    \n",
+        "    Example: \"23+5*\" = (2+3)*5 = 25\n",
+        "    Time: O(n), Space: O(n)\n",
+        "    \"\"\"\n",
+        "    stack = deque()\n",
+        "    \n",
+        "    print(f\"Evaluating: {expression}\")\n",
+        "    print(\"-\" * 70)\n",
+        "    \n",
+        "    for i, char in enumerate(expression):\n",
+        "        if char == ' ':\n",
+        "            continue\n",
+        "        \n",
+        "        # Operand: push to stack\n",
+        "        if char.isdigit():\n",
+        "            stack.append(int(char))\n",
+        "            print(f\"Step {i+1}: '{char}' is number → Push → Stack: {list(stack)}\")\n",
+        "        \n",
+        "        # Operator: pop 2, calculate, push result\n",
+        "        elif char in '+-*/^':\n",
+        "            if len(stack) < 2:\n",
+        "                raise ValueError(\"Invalid postfix expression\")\n",
+        "            \n",
+        "            operand2 = stack.pop()  # Second operand (top)\n",
+        "            operand1 = stack.pop()  # First operand\n",
+        "            \n",
+        "            if char == '+':\n",
+        "                result = operand1 + operand2\n",
+        "            elif char == '-':\n",
+        "                result = operand1 - operand2\n",
+        "            elif char == '*':\n",
+        "                result = operand1 * operand2\n",
+        "            elif char == '/':\n",
+        "                if operand2 == 0:\n",
+        "                    raise ValueError(\"Division by zero\")\n",
+        "                result = operand1 / operand2\n",
+        "            elif char == '^':\n",
+        "                result = operand1 ** operand2\n",
+        "            \n",
+        "            stack.append(result)\n",
+        "            print(f\"Step {i+1}: '{char}' → {operand1} {char} {operand2} = {result} → Stack: {list(stack)}\")\n",
+        "    \n",
+        "    if len(stack) != 1:\n",
+        "        raise ValueError(\"Invalid postfix expression\")\n",
+        "    \n",
+        "    final_result = stack[0]\n",
+        "    print(\"-\" * 70)\n",
+        "    print(f\"Final Result: {final_result}\")\n",
+        "    return final_result\n",
+        "\n",
+        "# Test cases\n",
+        "print(\"=\" * 70)\n",
+        "print(\"Postfix Evaluation\")\n",
+        "print(\"=\" * 70 + \"\\n\")\n",
+        "\n",
+        "test_postfix = [\n",
+        "    (\"23+5*\", \"(2+3)*5 = 25\"),\n",
+        "    (\"23*4+\", \"2*3+4 = 10\"),\n",
+        "    (\"53+82-*\", \"(5+3)*(8-2) = 48\"),\n",
+        "    (\"23^4+\", \"2^3+4 = 12\")\n",
+        "]\n",
+        "\n",
+        "for postfix, explanation in test_postfix:\n",
+        "    print(f\"Expression: {postfix}\")\n",
+        "    print(f\"Infix equivalent: {explanation}\")\n",
+        "    result = evaluate_postfix(postfix)\n",
+        "    print(\"\\n\" + \"=\"*70 + \"\\n\")"
+    ]
+})
+
+# Render PlantUML
+advanced_cells.append({
+    "cell_type": "code",
+    "execution_count": None,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+        "# Render PlantUML diagram for Postfix Evaluation\n",
+        "with open('diagrams/stack/postfix_evaluation.puml', 'r', encoding='utf-8') as f:\n",
+        "    postfix_eval_uml = f.read()\n",
+        "\n",
+        "display(render_plantuml(postfix_eval_uml))"
+    ]
+})
+
+# 3.1.4 Calculator Implementation
+advanced_cells.append({
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+        "### 3.1.3 Complete Calculator Implementation\n",
+        "\n",
+        "รวม Infix → Postfix → Evaluate เป็น Calculator ที่สมบูรณ์"
+    ]
+})
+
+advanced_cells.append({
+    "cell_type": "code",
+    "execution_count": None,
+    "metadata": {},
+    "outputs": [],
+    "source": [
+        "class Calculator:\n",
+        "    \"\"\"\n",
+        "    Complete calculator using stack-based expression evaluation\n",
+        "    Supports: +, -, *, /, ^, parentheses\n",
+        "    \"\"\"\n",
+        "    \n",
+        "    def __init__(self):\n",
+        "        self.precedence = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}\n",
+        "    \n",
+        "    def is_operator(self, char):\n",
+        "        return char in '+-*/^'\n",
+        "    \n",
+        "    def is_right_associative(self, op):\n",
+        "        return op == '^'\n",
+        "    \n",
+        "    def infix_to_postfix(self, expression):\n",
+        "        \"\"\"Convert infix to postfix\"\"\"\n",
+        "        stack = deque()\n",
+        "        output = []\n",
+        "        \n",
+        "        i = 0\n",
+        "        while i < len(expression):\n",
+        "            char = expression[i]\n",
+        "            \n",
+        "            if char == ' ':\n",
+        "                i += 1\n",
+        "                continue\n",
+        "            \n",
+        "            # Multi-digit number\n",
+        "            if char.isdigit():\n",
+        "                num = ''\n",
+        "                while i < len(expression) and (expression[i].isdigit() or expression[i] == '.'):\n",
+        "                    num += expression[i]\n",
+        "                    i += 1\n",
+        "                output.append(num)\n",
+        "                continue\n",
+        "            \n",
+        "            elif char == '(':\n",
+        "                stack.append(char)\n",
+        "            \n",
+        "            elif char == ')':\n",
+        "                while stack and stack[-1] != '(':\n",
+        "                    output.append(stack.pop())\n",
+        "                if stack:\n",
+        "                    stack.pop()\n",
+        "            \n",
+        "            elif self.is_operator(char):\n",
+        "                while (stack and \n",
+        "                       stack[-1] != '(' and\n",
+        "                       (self.precedence.get(stack[-1], 0) > self.precedence[char] or\n",
+        "                        (self.precedence.get(stack[-1], 0) == self.precedence[char] and \n",
+        "                         not self.is_right_associative(char)))):\n",
+        "                    output.append(stack.pop())\n",
+        "                stack.append(char)\n",
+        "            \n",
+        "            i += 1\n",
+        "        \n",
+        "        while stack:\n",
+        "            output.append(stack.pop())\n",
+        "        \n",
+        "        return ' '.join(output)\n",
+        "    \n",
+        "    def evaluate_postfix(self, postfix):\n",
+        "        \"\"\"Evaluate postfix expression\"\"\"\n",
+        "        stack = deque()\n",
+        "        tokens = postfix.split()\n",
+        "        \n",
+        "        for token in tokens:\n",
+        "            if token.replace('.', '').replace('-', '').isdigit():\n",
+        "                stack.append(float(token))\n",
+        "            \n",
+        "            elif self.is_operator(token):\n",
+        "                operand2 = stack.pop()\n",
+        "                operand1 = stack.pop()\n",
+        "                \n",
+        "                if token == '+':\n",
+        "                    result = operand1 + operand2\n",
+        "                elif token == '-':\n",
+        "                    result = operand1 - operand2\n",
+        "                elif token == '*':\n",
+        "                    result = operand1 * operand2\n",
+        "                elif token == '/':\n",
+        "                    result = operand1 / operand2\n",
+        "                elif token == '^':\n",
+        "                    result = operand1 ** operand2\n",
+        "                \n",
+        "                stack.append(result)\n",
+        "        \n",
+        "        return stack[0]\n",
+        "    \n",
+        "    def calculate(self, expression):\n",
+        "        \"\"\"\n",
+        "        Calculate infix expression result\n",
+        "        \"\"\"\n",
+        "        print(f\"\\nExpression: {expression}\")\n",
+        "        postfix = self.infix_to_postfix(expression)\n",
+        "        print(f\"Postfix:    {postfix}\")\n",
+        "        result = self.evaluate_postfix(postfix)\n",
+        "        print(f\"Result:     {result}\")\n",
+        "        return result\n",
+        "\n",
+        "# Test calculator\n",
+        "print(\"=\" * 70)\n",
+        "print(\"Stack-Based Calculator\")\n",
+        "print(\"=\" * 70)\n",
+        "\n",
+        "calc = Calculator()\n",
+        "\n",
+        "test_expressions = [\n",
+        "    \"3 + 5 * 2\",\n",
+        "    \"(3 + 5) * 2\",\n",
+        "    \"10 + 2 * 6\",\n",
+        "    \"100 * 2 + 12\",\n",
+        "    \"100 * (2 + 12)\",\n",
+        "    \"2 ^ 3 ^ 2\",\n",
+        "    \"(15 + 3) / (2 * 3)\"\n",
+        "]\n",
+        "\n",
+        "for expr in test_expressions:\n",
+        "    result = calc.calculate(expr)\n",
+        "    print(\"-\" * 70)\n",
+        "\n",
+        "print(\"\\n\" + \"=\" * 70)\n",
+        "print(\"✅ Stack makes calculator implementation easy!\")\n",
+        "print(\"=\" * 70)"
+    ]
+})
+
+# Summary
+advanced_cells.append({
+    "cell_type": "markdown",
+    "metadata": {},
+    "source": [
+        "### 3.1.4 Expression Evaluation - Summary\n",
+        "\n",
+        "| Task | Algorithm | Time | Space | Key Points |\n",
+        "|------|-----------|------|-------|------------|\n",
+        "| **Infix → Postfix** | Shunting Yard | O(n) | O(n) | Handle precedence & parentheses |\n",
+        "| **Postfix Eval** | Stack scan | O(n) | O(n) | No precedence needed |\n",
+        "| **Calculator** | Combined | O(n) | O(n) | Two-pass: convert then evaluate |\n",
+        "\n",
+        "**💡 Key Insights:**\n",
+        "\n",
+        "1. ✅ **Postfix eliminates ambiguity** - ไม่ต้อง parentheses หรือ precedence rules\n",
+        "2. ✅ **Stack perfect สำหรับ nested operations** - LIFO matches evaluation order\n",
+        "3. ✅ **Two-pass approach** - แปลงก่อน แล้วค่อย evaluate (แยกความรับผิดชอบ)\n",
+        "4. ✅ **Used in real compilers** - Java, Python bytecode ใช้ stack-based evaluation\n",
+        "\n",
+        "**Applications:**\n",
+        "- Compiler design\n",
+        "- Calculator apps\n",
+        "- Expression parsers\n",
+        "- Formula evaluation (Excel, Google Sheets)"
+    ]
+})
+
+# Add all cells to notebook
+nb['cells'].extend(advanced_cells)
+
+# Save
+with open('Stack_Tutorial.ipynb', 'w', encoding='utf-8') as f:
+    json.dump(nb, f, ensure_ascii=False, indent=1)
+
+print(f"Added {len(advanced_cells)} cells for Stack Advanced - Expression Evaluation")
+print(f"Total cells: {len(nb['cells'])}")
+print("\nNext: python add_stack_advanced_dfs.py")

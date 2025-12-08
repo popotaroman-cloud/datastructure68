@@ -1,0 +1,86 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title LRU Cache: Get and Put Operations
+
+start
+
+:Operation: get(key) or put(key, value);
+<<Decision>>
+
+if (Operation type?) then (GET)
+  :get(key);
+  <<Process>>
+
+  if (key in cache?) then (yes)
+    :Get node from hash map;
+    <<Process>>
+
+    :Move node to front (most recent);
+    <<Process>>
+    note right
+      Remove from current position
+      Insert at head of DLL
+    end note
+
+    :Return value;
+    <<Success>>
+  else (no)
+    :Return -1 (not found);
+    <<Failure>>
+  endif
+
+else (PUT)
+  :put(key, value);
+  <<Process>>
+
+  if (key already exists?) then (yes)
+    :Update existing node value;
+    <<Process>>
+
+    :Move node to front;
+    <<Process>>
+    note right: Mark as most recently used
+  else (no)
+    if (Cache at capacity?) then (yes)
+      :Remove LRU node;
+      <<Process>>
+      note right
+        Remove tail node (least recent)
+        Delete from hash map
+      end note
+    endif
+
+    :Create new node;
+    <<Process>>
+
+    :Insert at head;
+    <<Process>>
+    note right: Mark as most recently used
+
+    :Add to hash map;
+    <<Process>>
+    note right: hash_map[key] = node
+  endif
+endif
+
+stop
+
+legend right
+  Time Complexity: O(1) for both operations
+  Space Complexity: O(capacity)
+
+  Data Structures:
+  - Doubly Linked List (DLL): maintains order
+  - Hash Map: O(1) lookup
+
+  Head = Most Recently Used (MRU)
+  Tail = Least Recently Used (LRU)
+
+  Key Operations:
+  - Move to front: O(1) with DLL
+  - Remove tail: O(1) with DLL
+  - Lookup: O(1) with hash map
+endlegend
+
+@enduml

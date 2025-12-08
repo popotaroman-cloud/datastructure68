@@ -1,0 +1,74 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title LinkedList: Floyd's Cycle Detection Algorithm (Tortoise and Hare)
+
+start
+
+:Input: head pointer;
+note right
+  Detect if linked list
+  has a cycle
+end note
+
+if (Is list empty?) then (yes)
+  :Return False;
+  <<Success>>
+  stop
+endif
+
+:Initialize two pointers;
+<<Process>>
+note right
+  slow = head (tortoise)
+  fast = head (hare)
+end note
+
+while (fast != None AND fast.next != None?) is (yes)
+  :Move slow by 1 step;
+  <<Process>>
+  note right: slow = slow.next
+
+  :Move fast by 2 steps;
+  <<Process>>
+  note right: fast = fast.next.next
+
+  if (slow == fast?) then (yes)
+    :Cycle detected!;
+    <<Success>>
+    note right
+      The two pointers met,
+      which means there is a cycle
+    end note
+    :Return True;
+    <<Success>>
+    stop
+  endif
+endwhile (no)
+
+:No cycle found;
+<<Success>>
+note right
+  Fast pointer reached the end,
+  so there is no cycle
+end note
+
+:Return False;
+<<Success>>
+
+stop
+
+legend right
+  Time Complexity: O(n)
+  Space Complexity: O(1)
+
+  Key Insight:
+  If there's a cycle, the fast pointer
+  will eventually catch up to the slow
+  pointer inside the cycle.
+
+  Speed difference: 2x vs 1x
+  Distance closes: 1 node per iteration
+endlegend
+
+@enduml

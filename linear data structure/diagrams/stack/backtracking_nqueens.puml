@@ -1,0 +1,124 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title Backtracking: N-Queens Problem using Stack
+
+start
+
+:Input: Board size N;
+note right
+  Place N queens on N×N board
+  No two queens attack each other
+  Using iterative backtracking with stack
+end note
+
+:Initialize empty board;
+<<Process>>
+
+:Initialize stack with (row=0, col=0);
+<<Process>>
+note right: Start from first row, first column
+
+while (Stack not empty?) is (yes)
+  :Pop (row, col) from stack;
+  <<Process>>
+
+  if (row == N?) then (yes)
+    :Found solution!;
+    <<Success>>
+    note right: All queens placed successfully
+
+    :Store/print solution;
+    <<Success>>
+
+    if (Want all solutions?) then (yes)
+      :Continue backtracking;
+      <<Process>>
+    else (no)
+      :Return solution;
+      <<Success>>
+      stop
+    endif
+  endif
+
+  if (col >= N?) then (yes)
+    :Backtrack: No valid position in this row;
+    <<Failure>>
+    note right
+      Remove queen from previous row
+      Try next position
+    end note
+
+    :Remove last queen;
+    <<Process>>
+
+  else (no)
+    :Check if queen can be placed at (row, col);
+    <<Decision>>
+
+    :Check column conflicts;
+    <<Decision>>
+
+    :Check diagonal conflicts;
+    <<Decision>>
+
+    :Check anti-diagonal conflicts;
+    <<Decision>>
+
+    if (All checks pass?) then (yes)
+      :Place queen at (row, col);
+      <<Success>>
+
+      :Push (row, col+1) to stack;
+      <<Process>>
+      note right: Try next column if backtrack
+
+      :Push (row+1, 0) to stack;
+      <<Success>>
+      note right: Move to next row
+
+    else (no)
+      :Cannot place queen here;
+      <<Failure>>
+
+      :Push (row, col+1) to stack;
+      <<Process>>
+      note right: Try next column in same row
+    endif
+  endif
+endwhile (no)
+
+:No more solutions;
+<<Success>>
+
+stop
+
+legend right
+  Time Complexity: O(N!)
+  - Worst case tries all permutations
+
+  Space Complexity: O(N²)
+  - Board: O(N²)
+  - Stack: O(N) for valid paths
+
+  Attack Rules:
+  - Same row: Not possible (one per row)
+  - Same column: Check col
+  - Diagonal: Check (row - col)
+  - Anti-diagonal: Check (row + col)
+
+  Example (N=4):
+  Solution: Q at (0,1), (1,3), (2,0), (3,2)
+
+  . Q . .
+  . . . Q
+  Q . . .
+  . . Q .
+
+  Stack Advantage:
+  - Explicit control over backtracking
+  - Can pause/resume
+  - Better for iterative deepening
+endlegend
+
+@enduml

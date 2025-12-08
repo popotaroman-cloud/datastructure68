@@ -1,0 +1,115 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title Expression Evaluation: Postfix Evaluation
+
+start
+
+:Input: Postfix expression (e.g., "23+5*");
+note right
+  Evaluate postfix expression
+  Example: "23+5*" = (2+3)*5 = 25
+end note
+
+:Initialize empty stack;
+<<Process>>
+
+:Scan expression left to right;
+<<Process>>
+
+while (More characters?) is (yes)
+  :Read next character;
+  <<Process>>
+
+  if (Character type?) then (Operand/Number)
+    :Convert to number;
+    <<Process>>
+
+    :Push to stack;
+    <<Success>>
+    note right: Push operand value
+
+  else (Operator)
+    if (Stack has < 2 operands?) then (yes)
+      :Error: Invalid expression;
+      <<Failure>>
+      stop
+    endif
+
+    :Pop operand2 (top);
+    <<Process>>
+    note right: Second operand
+
+    :Pop operand1 (second);
+    <<Process>>
+    note right: First operand
+
+    :Apply operator;
+    <<Decision>>
+    note right
+      result = operand1 op operand2
+      Example: 2 + 3 = 5
+    end note
+
+    if (Operator is?) then (+)
+      :result = operand1 + operand2;
+      <<Process>>
+    elseif (-) then
+      :result = operand1 - operand2;
+      <<Process>>
+    elseif (*) then
+      :result = operand1 * operand2;
+      <<Process>>
+    elseif (/) then
+      if (operand2 == 0?) then (yes)
+        :Error: Division by zero;
+        <<Failure>>
+        stop
+      endif
+      :result = operand1 / operand2;
+      <<Process>>
+    elseif (^) then
+      :result = operand1 ^ operand2;
+      <<Process>>
+    endif
+
+    :Push result back to stack;
+    <<Success>>
+    note right: Continue evaluation
+  endif
+endwhile (no)
+
+if (Stack has exactly 1 element?) then (yes)
+  :Pop final result;
+  <<Success>>
+
+  :Return result;
+  <<Success>>
+else (no)
+  :Error: Invalid expression;
+  <<Failure>>
+  note right: Too many operands left
+endif
+
+stop
+
+legend right
+  Time Complexity: O(n)
+  Space Complexity: O(n)
+
+  Example: "23+5*"
+  Step 1: Push 2        → [2]
+  Step 2: Push 3        → [2, 3]
+  Step 3: '+' → Pop 3,2 → result=5 → [5]
+  Step 4: Push 5        → [5, 5]
+  Step 5: '*' → Pop 5,5 → result=25 → [25]
+  Final: 25
+
+  Why Postfix is Easy:
+  - No parentheses needed
+  - No precedence rules
+  - Single left-to-right scan
+  - Stack handles order perfectly
+endlegend
+
+@enduml

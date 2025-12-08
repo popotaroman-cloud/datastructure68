@@ -1,0 +1,84 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title LinkedList: Merge Two Sorted Lists
+
+start
+
+:Input: head1, head2;
+note right
+  Two sorted linked lists
+  Merge into one sorted list
+end note
+
+if (head1 is None?) then (yes)
+  :Return head2;
+  <<Success>>
+  stop
+endif
+
+if (head2 is None?) then (yes)
+  :Return head1;
+  <<Success>>
+  stop
+endif
+
+:Create dummy node;
+<<Process>>
+note right: Dummy node to simplify logic
+
+:Initialize tail pointer;
+<<Process>>
+note right: tail = dummy
+
+while (head1 != None AND head2 != None?) is (yes)
+  if (head1.data <= head2.data?) then (yes)
+    :Attach head1 to result;
+    <<Process>>
+    note right
+      tail.next = head1
+      head1 = head1.next
+    end note
+  else (no)
+    :Attach head2 to result;
+    <<Process>>
+    note right
+      tail.next = head2
+      head2 = head2.next
+    end note
+  endif
+
+  :Move tail forward;
+  <<Process>>
+  note right: tail = tail.next
+endwhile (no)
+
+if (head1 != None?) then (yes)
+  :Attach remaining head1;
+  <<Process>>
+  note right: tail.next = head1
+else (no)
+  :Attach remaining head2;
+  <<Process>>
+  note right: tail.next = head2
+endif
+
+:Return dummy.next;
+<<Success>>
+note right: Skip the dummy node
+
+stop
+
+legend right
+  Time Complexity: O(n + m)
+  Space Complexity: O(1)
+
+  Where:
+  n = length of list1
+  m = length of list2
+
+  Strategy: Two pointers
+  Compare and attach smaller node
+endlegend
+
+@enduml

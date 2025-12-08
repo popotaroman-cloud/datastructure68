@@ -1,0 +1,98 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title Stack: Push and Pop Operations
+
+start
+
+:Operation: push(item) or pop();
+<<Decision>>
+
+if (Operation type?) then (PUSH)
+  :push(item);
+  <<Process>>
+
+  :Create new element;
+  <<Process>>
+
+  if (Using array-based?) then (yes)
+    if (Stack is full?) then (yes)
+      :Resize array (if dynamic);
+      <<Process>>
+    endif
+
+    :Increment top pointer;
+    <<Process>>
+
+    :Insert item at top;
+    <<Process>>
+
+  else (linked list)
+    :Create new node;
+    <<Process>>
+
+    :Set node.next = current top;
+    <<Process>>
+
+    :Set top = new node;
+    <<Process>>
+  endif
+
+  :Increment size;
+  <<Success>>
+
+  :Return success;
+  <<Success>>
+
+else (POP)
+  :pop();
+  <<Process>>
+
+  if (Stack is empty?) then (yes)
+    :Throw exception;
+    <<Failure>>
+    stop
+  endif
+
+  :Get item at top;
+  <<Process>>
+
+  if (Using array-based?) then (yes)
+    :Retrieve item at top;
+    <<Process>>
+
+    :Decrement top pointer;
+    <<Process>>
+
+  else (linked list)
+    :Save top.data;
+    <<Process>>
+
+    :Set top = top.next;
+    <<Process>>
+  endif
+
+  :Decrement size;
+  <<Process>>
+
+  :Return popped item;
+  <<Success>>
+endif
+
+stop
+
+legend right
+  Time Complexity:
+  - Push: O(1) guaranteed (deque, linkedlist)
+          O(1) amortized (list)
+  - Pop:  O(1) for all implementations
+
+  Space Complexity: O(1)
+
+  Key Points:
+  - All operations at top only
+  - No shifting required
+  - Direct pointer/index access
+endlegend
+
+@enduml

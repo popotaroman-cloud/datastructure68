@@ -1,0 +1,64 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title LinkedList: Reverse Algorithm
+
+start
+
+:Input: head pointer;
+note right
+  Reverse the linked list
+  in-place
+end note
+
+if (Is list empty or single node?) then (yes)
+  :Return head;
+  <<Success>>
+  stop
+endif
+
+:Initialize pointers;
+<<Process>>
+note right
+  prev = None
+  current = head
+  next_node = None
+end note
+
+while (current != None?) is (yes)
+  :Save next node;
+  <<Process>>
+  note right: next_node = current.next
+
+  :Reverse the link;
+  <<Process>>
+  note right: current.next = prev
+
+  :Move prev forward;
+  <<Process>>
+  note right: prev = current
+
+  :Move current forward;
+  <<Process>>
+  note right: current = next_node
+endwhile (no)
+
+:Set head = prev;
+<<Success>>
+
+:Return new head;
+<<Success>>
+
+stop
+
+legend right
+  Time Complexity: O(n)
+  Space Complexity: O(1)
+
+  Strategy: Three pointers
+  - prev: previous node
+  - current: current node
+  - next_node: next node
+endlegend
+
+@enduml

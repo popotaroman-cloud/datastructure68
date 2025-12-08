@@ -1,0 +1,96 @@
+@startuml
+!include ../plantuml_theme.puml
+
+title Graph Traversal: Depth-First Search (DFS) using Stack
+
+start
+
+:Input: Graph and start_node;
+note right
+  Traverse graph in depth-first order
+  Using explicit stack (iterative DFS)
+end note
+
+:Initialize empty stack;
+<<Process>>
+
+:Initialize visited set;
+<<Process>>
+
+:Push start_node to stack;
+<<Success>>
+
+while (Stack not empty?) is (yes)
+  :Pop node from stack;
+  <<Process>>
+  note right: Visit deepest unvisited first
+
+  if (Node already visited?) then (yes)
+    :Skip this node;
+    <<Process>>
+    note right: Continue to next iteration
+  else (no)
+    :Mark node as visited;
+    <<Success>>
+
+    :Process/print node;
+    <<Success>>
+    note right: Do whatever needed with node
+
+    :Get all neighbors of node;
+    <<Process>>
+
+    :Sort neighbors (optional);
+    <<Decision>>
+    note right
+      For deterministic order
+      Push in reverse order for
+      left-to-right traversal
+    end note
+
+    while (More neighbors?) is (yes)
+      :Get next neighbor;
+      <<Process>>
+
+      if (Neighbor not visited?) then (yes)
+        :Push neighbor to stack;
+        <<Success>>
+        note right: Will be explored later
+      endif
+    endwhile (no)
+  endif
+endwhile (no)
+
+:DFS traversal complete;
+<<Success>>
+
+stop
+
+legend right
+  Time Complexity: O(V + E)
+  - V = number of vertices
+  - E = number of edges
+
+  Space Complexity: O(V)
+  - Stack size: O(V) worst case
+  - Visited set: O(V)
+
+  DFS Properties:
+  - Explores as deep as possible
+  - Uses stack (LIFO)
+  - Good for: path finding, cycle detection,
+    topological sort, connected components
+
+  Stack vs Recursion:
+  - Iterative (stack): Better for large graphs
+  - Recursive: Cleaner code, but stack overflow risk
+
+  Example Graph: 1-2-3
+                 |   |
+                 4-5-6
+
+  DFS from 1: 1 → 2 → 3 → 6 → 5 → 4
+  (Goes deep before exploring siblings)
+endlegend
+
+@enduml
